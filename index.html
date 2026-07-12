@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerador de BR Code - PIX Copia e Cola & QR Code</title>
+    <title>Gerador de PIX Copia e Cola & QR Code</title>
     <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
     <style>
         :root {
@@ -191,13 +191,13 @@
 <body>
 
 <div class="container">
-    <h1>Gerador de PIX Completo</h1>
+    <h1>Gerador de Código PIX</h1>
     <p class="subtitle">Baseado nas especificações oficiais do BR Code v2.0.1</p>
 
     <form id="pixForm" onsubmit="gerarPix(event)">
         <div class="form-group">
             <label for="chave">Chave PIX</label>
-            <input type="text" id="chave" required placeholder="Ex: e-mail, CPF, CNPJ, Telefone ou Chave Aleatória">
+            <input type="text" id="chave" required placeholder="Ex: E-Mail, CPF, CNPJ, Telefone ou Chave Aleatória">
             <p class="help-text">Insira a chave sem espaços. Telefones devem incluir +55.</p>
         </div>
 
@@ -216,7 +216,7 @@
         <div class="form-group">
             <label for="valor">Valor em Reais (R$)</label>
             <input type="number" id="valor" step="0.01" min="0" placeholder="Ex: 150.75 (Deixe vazio ou 0 para valor em aberto)">
-            <p class="help-text">Se deixado em branco ou 0, o campo de valor será omitido para permitir valor livre.</p>
+            <p class="help-text">Se deixado em branco ou 0, o campo de valor será omitido para permitir valor definido pelo pagador.</p>
         </div>
 
         <div class="form-group">
@@ -231,11 +231,11 @@
     <div id="resultContainer" class="result-container">
         <p class="result-title">Código PIX Copia e Cola:</p>
         <div id="brCodeBox" class="result-box"></div>
-        <button type="button" class="btn-copy" onclick="copiarCodigo()">Copiar Código</button>
+        <button type="button" class="btn-copy" onclick="copiarCodigo()">Copiar código</button>
         <div id="toast" class="toast">✓ Copiado para a área de transferência!</div>
 
         <div class="qrcode-section">
-            <p class="result-title" style="margin-bottom: 12px;">QR Code para Escaneamento:</p>
+            <p class="result-title" style="margin-bottom: 12px;">QR Code para escaneamento:</p>
             <div class="qrcode-wrapper">
                 <canvas id="qrcodeCanvas"></canvas>
             </div>
