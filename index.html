@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de BR Code - PIX Copia e Cola & QR Code</title>
+    <script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+    <style>
+        :root {
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-main: #2d3748;
+            --text-muted: #718096;
+            --primary: #319795;
+            --primary-hover: #2c7a7b;
+            --border: #e2e8f0;
+            --success: #38a169;
+            --download-btn: #4a5568;
+            --download-btn-hover: #2d3748;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px 10px;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 600px;
+        }
+
+        h1 {
+            color: var(--primary);
+            margin-bottom: 8px;
+            font-size: 24px;
+            text-align: center;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            font-size: 14px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 15px;
+            transition: border-color 0.2s;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        .help-text {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .result-container {
+            margin-top: 25px;
+            padding: 15px;
+            background-color: #f8fafc;
+            border: 1px dashed var(--border);
+            border-radius: 6px;
+            display: none;
+        }
+
+        .result-title {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: var(--text-main);
+        }
+
+        .result-box {
+            background-color: #edf2f7;
+            padding: 12px;
+            border-radius: 4px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 14px;
+            word-break: break-all;
+            user-select: all;
+            margin-bottom: 12px;
+            border: 1px solid #cbd5e0;
+        }
+
+        .btn-copy {
+            background-color: var(--success);
+            margin-bottom: 15px;
+        }
+
+        .btn-copy:hover {
+            background-color: #2f855a;
+        }
+
+        .toast {
+            display: none;
+            text-align: center;
+            margin-top: -10px;
+            margin-bottom: 15px;
+            color: var(--success);
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .qrcode-section {
+            border-top: 1px solid var(--border);
+            padding-top: 20px;
+            margin-top: 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .qrcode-wrapper {
+            background: white;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        #qrcodeCanvas {
+            display: block;
+            max-width: 100%;
+        }
+
+        .btn-download {
+            background-color: var(--download-btn);
+        }
+
+        .btn-download:hover {
+            background-color: var(--download-btn-hover);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Gerador de PIX Completo</h1>
+    <p class="subtitle">Baseado nas especificações oficiais do BR Code v2.0.1</p>
+
+    <form id="pixForm" onsubmit="gerarPix(event)">
+        <div class="form-group">
+            <label for="chave">Chave PIX</label>
+            <input type="text" id="chave" required placeholder="Ex: e-mail, CPF, CNPJ, Telefone ou Chave Aleatória">
+            <p class="help-text">Insira a chave sem espaços. Telefones devem incluir +55.</p>
+        </div>
+
+        <div class="form-group">
+            <label for="nome">Nome do Beneficiário</label>
+            <input type="text" id="nome" required maxlength="25" placeholder="Ex: JOAO DA SILVA">
+            <p class="help-text">Máximo de 25 caracteres (será convertido para maiúsculas e sem acentos).</p>
+        </div>
+
+        <div class="form-group">
+            <label for="cidade">Cidade do Beneficiário</label>
+            <input type="text" id="cidade" required maxlength="15" placeholder="Ex: SAO GONCALO">
+            <p class="help-text">Máximo de 15 caracteres (será convertido para maiúsculas e sem acentos).</p>
+        </div>
+
+        <div class="form-group">
+            <label for="valor">Valor em Reais (R$)</label>
+            <input type="number" id="valor" step="0.01" min="0" placeholder="Ex: 150.75 (Deixe vazio ou 0 para valor em aberto)">
+            <p class="help-text">Se deixado em branco ou 0, o campo de valor será omitido para permitir valor livre.</p>
+        </div>
+
+        <div class="form-group">
+            <label for="identificador">Identificador da Transferência (TxID)</label>
+            <input type="text" id="identificador" required maxlength="25" placeholder="Ex: PGTO123">
+            <p class="help-text">Máximo de 25 caracteres (Sem espaços ou caracteres especiais).</p>
+        </div>
+
+        <button type="submit">Gerar Código & QR Code</button>
+    </form>
+
+    <div id="resultContainer" class="result-container">
+        <p class="result-title">Código PIX Copia e Cola:</p>
+        <div id="brCodeBox" class="result-box"></div>
+        <button type="button" class="btn-copy" onclick="copiarCodigo()">Copiar Código</button>
+        <div id="toast" class="toast">✓ Copiado para a área de transferência!</div>
+
+        <div class="qrcode-section">
+            <p class="result-title" style="margin-bottom: 12px;">QR Code para Escaneamento:</p>
+            <div class="qrcode-wrapper">
+                <canvas id="qrcodeCanvas"></canvas>
+            </div>
+            <button type="button" class="btn-download" onclick="downloadQRCode()">Download QR Code (PNG)</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    function sanearString(str) {
+        return str
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "") 
+            .replace(/[^A-Z0-9 ]/gi, "")    
+            .toUpperCase();
+    }
+
+    function tlv(id, val) {
+        const idStr = String(id).padStart(2, '0');
+        const lenStr = String(val.length).padStart(2, '0');
+        return idStr + lenStr + val;
+    }
+
+    function crc16Ccitt(data) {
+        let crc = 0xFFFF;
+        const polynomial = 0x1021;
+
+        for (let i = 0; i < data.length; i++) {
+            let charCode = data.charCodeAt(i);
+            crc ^= (charCode << 8);
+
+            for (let j = 0; j < 8; j++) {
+                if ((crc & 0x8000) !== 0) {
+                    crc = ((crc << 1) ^ polynomial) & 0xFFFF;
+                } else {
+                    crc = (crc << 1) & 0xFFFF;
+                }
+            }
+        }
+        return crc.toString(16).toUpperCase().padStart(4, '0');
+    }
+
+    function gerarPix(event) {
+        event.preventDefault();
+
+        const chavePix = document.getElementById('chave').value.trim();
+        const nome = sanearString(document.getElementById('nome').value).substring(0, 25);
+        const cidade = sanearString(document.getElementById('cidade').value).substring(0, 15);
+        const valorInput = document.getElementById('valor').value;
+        const identificador = sanearString(document.getElementById('identificador').value.replace(/\s+/g, '')).substring(0, 25);
+
+        let valor = "";
+        if (valorInput && parseFloat(valorInput) > 0) {
+            valor = parseFloat(valorInput).toFixed(2);
+        }
+
+        let payload = tlv(0, "01");
+        const gui = tlv(0, "BR.GOV.BCB.PIX");
+        const chave = tlv(1, chavePix);
+        payload += tlv(26, gui + chave);
+        payload += tlv(52, "0000");
+        payload += tlv(53, "986");
+
+        if (valor !== "" && valor !== "0.00") {
+            payload += tlv(54, valor);
+        }
+
+        payload += tlv(58, "BR");
+        payload += tlv(59, nome);
+        payload += tlv(60, cidade);
+        const ref = tlv(5, identificador);
+        payload += tlv(62, ref);
+        payload += "6304";
+
+        const crcHex = crc16Ccitt(payload);
+        const brCodeFinal = payload + crcHex;
+
+        document.getElementById('brCodeBox').innerText = brCodeFinal;
+        document.getElementById('resultContainer').style.display = 'block';
+        document.getElementById('toast').style.display = 'none';
+
+        // Verificação para garantir que a biblioteca carregou com sucesso
+        if (typeof QRious === 'undefined') {
+            alert("Erro: A biblioteca de geração de QR Code externa não pôde ser carregada. Certifique-se de estar conectado à internet.");
+            return;
+        }
+
+        // Renderização garantida usando QRious diretamente no Canvas pré-definido
+        new QRious({
+            element: document.getElementById('qrcodeCanvas'),
+            value: brCodeFinal,
+            size: 240,
+            level: 'M'
+        });
+    }
+
+    function copiarCodigo() {
+        const brCode = document.getElementById('brCodeBox').innerText;
+        navigator.clipboard.writeText(brCode).then(() => {
+            const toast = document.getElementById('toast');
+            toast.style.display = 'block';
+            setTimeout(() => { toast.style.display = 'none'; }, 3000);
+        }).catch(err => {
+            alert('Não foi possível copiar automaticamente: ', err);
+        });
+    }
+
+    function downloadQRCode() {
+        const canvas = document.getElementById("qrcodeCanvas");
+        
+        if (canvas) {
+            try {
+                const pngUrl = canvas.toDataURL("image/png");
+                const downloadLink = document.createElement("a");
+                const txId = document.getElementById('identificador').value.replace(/\s+/g, '') || 'pix';
+                
+                downloadLink.href = pngUrl;
+                downloadLink.download = `qrcode-${txId.toLowerCase()}.png`;
+                
+                document.body.appendChild(downloadLink);
+                downloadLink.click();
+                document.body.removeChild(downloadLink);
+            } catch (err) {
+                console.error(err);
+                alert("Ocorreu um erro de restrição do navegador ao tentar exportar a imagem localmente (file://). Tente utilizar outro navegador ou utilize um servidor local.");
+            }
+        } else {
+            alert("Gere um código PIX válido primeiro.");
+        }
+    }
+</script>
+
+</body>
+</html>
